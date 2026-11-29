@@ -457,9 +457,18 @@ El entorno AWS Academy utiliza credenciales temporales y puede detenerse al fina
 
 ## Diagrama de arquitectura
 
-![Diagrama de arquitectura](anexos/imagen%20Diagrama%20ms%20%281%29.png)
+### Arquitectura final implementada
 
-El diagrama original se complementa con el flujo E2E y la descripción de infraestructura incluidos en este documento.
+![Arquitectura final CESFAM](anexos/Arquitectura_CESFAM_Final.png)
+
+El diagrama actualizado representa la arquitectura distribuida implementada en AWS, incluyendo Docker Swarm, API Gateway, seguridad, automatización CI/CD, persistencia en MySQL y procesamiento asíncrono mediante Amazon SQS y AWS Lambda.
+
+### Diseño inicial del proyecto
+
+![Diagrama original de arquitectura](anexos/imagen%20Diagrama%20ms%20%281%29.png)
+
+Se conserva el diagrama original como evidencia del diseño inicial y de la evolución del proyecto durante su desarrollo.
+
 
 ## Evidencias
 
