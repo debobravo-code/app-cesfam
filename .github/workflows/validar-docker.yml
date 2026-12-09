@@ -1,0 +1,80 @@
+name: Validacion de seguridad Docker
+
+on:
+  push:
+    branches:
+      - 'feature/**'
+      - develop
+  pull_request:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  validar-docker:
+    name: Validar Docker - ${{ matrix.servicio.nombre }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        servicio:
+          - nombre: Funcionarios
+            ruta: CesfamInterno/CesfamInterno
+            imagen: cesfam-funcionarios
+
+          - nombre: Presencia
+            ruta: presencia-disponibilidad-service/presencia-disponibilidad-service
+            imagen: cesfam-presencia
+
+          - nombre: Notificaciones
+            ruta: notificaciones-service/notificaciones-service
+            imagen: cesfam-notificaciones
+
+          - nombre: Estacionamiento
+            ruta: estacionamiento-service/estacionamiento-service
+            imagen: cesfam-estacionamiento
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: ${{ matrix.servicio.ruta }}/pom.xml
+
+      - name: Generar archivo JAR
+        working-directory: ${{ matrix.servicio.ruta }}
+        run: bash ./mvnw clean package -DskipTests
+
+      - name: Construir imagen Docker
+        working-directory: ${{ matrix.servicio.ruta }}
+        run: |
+          docker build -t ${{ matrix.servicio.imagen }}:test .
+
+      - name: Verificar usuario configurado
+        run: |
+          docker image inspect ${{ matrix.servicio.imagen }}:test \
+            --format '{{.Config.User}}'
+
+          test "$(docker image inspect ${{ matrix.servicio.imagen }}:test \
+            --format '{{.Config.User}}')" = "cesfam"
+
+      - name: Comprobar ejecucion sin privilegios
+        run: |
+          docker run --rm --entrypoint /bin/sh \
+            ${{ matrix.servicio.imagen }}:test \
+            -c 'id && test "$(id -u)" = "10001" && test "$(id -g)" = "10001" && test -r /app/app.jar'
+
+      - name: Confirmar validacion exitosa
+        run: |
+          echo "Imagen construida correctamente"
+          echo "Usuario cesfam validado"
+          echo "UID y GID 10001 verificados"
+          echo "Archivo JAR accesible"
